@@ -27,7 +27,6 @@ class BackgroundGridPlugin extends Plugin {
       </symbol>
     `)
     await this.loadConfig();
-    this.saveConfig();
     const topBarElement = this.addTopBar({
       icon: "iconBackgroundGrid",
       title: this.i18n.title,
@@ -165,14 +164,18 @@ class BackgroundGridPlugin extends Plugin {
     }
   }
 
+  async onDataChanged() {
+    await this.loadConfig();
+  }
+
   async loadConfig() {
     const config = await this.loadData("config.json");
     if (!config) {
-      this.apply();
+      this.apply(false);
       return;
     }
     this.config = Object.assign({}, this.config, config);
-    this.apply();
+    this.apply(false);
   }
 
   async saveConfig() {
@@ -196,7 +199,7 @@ class BackgroundGridPlugin extends Plugin {
     this.apply();
   }
 
-  async apply() {
+  async apply(save = true) {
     const id = this.config.styleId;
     let result;
     let opacity = parseInt(this.config.setting.opacity, 10);
@@ -238,7 +241,9 @@ class BackgroundGridPlugin extends Plugin {
     } else {
       el.innerHTML = result;
     }
-    this.saveConfig();
+    if (save) {
+      this.saveConfig();
+    }
   }
 
   toggleEnabled() {
